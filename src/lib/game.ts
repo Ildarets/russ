@@ -25,7 +25,7 @@ function sameNumbers(left: number[], right: number[]): boolean {
   return a.every((item, index) => item === b[index]);
 }
 
-export function checkTaskAnswer(task: Task, answer: TaskAnswer): boolean {
+export function checkTaskAnswer(task: Pick<Task, 'type' | 'payload'>, answer: TaskAnswer): boolean {
   if (task.type === 'choice') {
     return Array.isArray(answer) && sameNumbers(answer, (task.payload as { correct: number[] }).correct);
   }

@@ -1,3 +1,5 @@
+import type { VocabularyProgress } from '../lib/vocabulary';
+
 export type TaskType = 'choice' | 'gap' | 'classify' | 'edit' | 'match';
 
 export interface Topic {
@@ -120,12 +122,15 @@ export interface PlayerProgress {
   topicStats: Record<string, TopicStat>;
   mistakes: MistakeRecord[];
   achievements: string[];
+  vocabulary: VocabularyProgress;
+  participleBest: Partial<Record<string, number>>;
+  gerundBest: Partial<Record<string, number>>;
   daily: { date: string; completed: number; target: number; taskId: string };
   settings: Settings;
   lastPlayedAt: string;
 }
 
-export type Screen = 'home' | 'map' | 'task' | 'result' | 'profile' | 'mistakes' | 'settings' | 'teacher';
+export type Screen = 'home' | 'map' | 'vocabulary' | 'participle' | 'gerund' | 'task' | 'result' | 'profile' | 'mistakes' | 'settings' | 'teacher';
 
 export interface AnswerResult {
   correct: boolean;

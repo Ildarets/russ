@@ -11,7 +11,7 @@ import type {
 import type { TaskAnswer } from '../lib/game';
 
 interface Props {
-  task: Task;
+  task: Pick<Task, 'type' | 'payload'>;
   locked: boolean;
   onSubmit: (answer: TaskAnswer) => void;
 }

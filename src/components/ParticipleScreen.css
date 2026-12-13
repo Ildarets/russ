@@ -1,0 +1,65 @@
+.participle-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; padding-bottom: 23px; border-bottom: 1px solid var(--line); }
+.participle-title { display: flex; align-items: center; gap: 14px; }
+.participle-icon { display: grid; flex: 0 0 52px; height: 52px; place-items: center; border: 1px solid #8bb6c5; border-radius: 8px; background: var(--blue-soft); color: #275971; }
+.participle-title > div:last-child > span, .participle-lesson-header > span { color: var(--muted); font-size: 13px; font-weight: 650; }
+.participle-title h1 { margin: 4px 0 0; font-size: 38px; line-height: 1.05; }
+.participle-progress { display: grid; gap: 5px; min-width: 220px; font-size: 14px; color: var(--muted); }
+.participle-progress strong { color: var(--green); }
+.participle-page progress { width: 100%; height: 10px; accent-color: var(--green); }
+.participle-layout { display: grid; grid-template-columns: minmax(180px, 248px) minmax(0, 1fr); align-items: start; gap: 26px; padding-top: 23px; }
+.participle-contents { position: sticky; top: 16px; }
+.participle-contents h2 { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.participle-contents ol { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.participle-contents button { display: grid; grid-template-columns: 30px minmax(0, 1fr) 17px; align-items: center; gap: 8px; width: 100%; min-height: 47px; padding: 7px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--ink); text-align: left; font-size: 14px; font-weight: 700; cursor: pointer; }
+.participle-contents button:hover { background: var(--paper); }
+.participle-contents button[aria-current="true"] { border-color: #8bb6c5; background: var(--blue-soft); }
+.participle-number { display: grid; place-items: center; height: 30px; border-radius: 5px; background: var(--paper); color: #28546b; font-size: 12px; font-variant-numeric: tabular-nums; }
+.participle-picker { display: none; }
+.participle-lesson { min-width: 0; padding-left: 25px; border-left: 1px solid var(--line); }
+.participle-lesson-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+.participle-lesson-header h2 { flex-basis: 100%; margin: 3px 0 0; font-size: 28px; line-height: 1.2; overflow-wrap: anywhere; }
+.participle-modes { display: flex; gap: 4px; width: fit-content; max-width: 100%; margin: 17px 0; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.participle-modes button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 12px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 750; cursor: pointer; }
+.participle-modes button:hover { background: var(--blue-soft); color: var(--ink); }
+.participle-modes button[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); color: var(--ink); }
+.participle-rules { margin: 0 0 20px; }
+.participle-rules > div { display: grid; grid-template-columns: minmax(0, 166px) minmax(0, 1fr); gap: 7px 15px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.45; }
+.participle-rules > div:last-child { border-bottom: 1px solid var(--line); }
+.participle-rules dt { font-weight: 750; }
+.participle-rules dd { margin: 0; }
+.participle-examples-title { margin: 0 0 10px; font-size: 17px; }
+.participle-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.participle-examples figure { margin: 0; padding: 12px; border: 1px solid var(--line); border-top: 3px solid var(--blue); border-radius: 7px; background: var(--paper); }
+.participle-examples figure:nth-child(2n) { border-top-color: var(--green); }
+.participle-examples blockquote { margin: 0 0 7px; font-size: 15px; line-height: 1.5; font-weight: 750; }
+.participle-examples mark { background: var(--yellow-soft); color: #674511; text-decoration: underline; text-underline-offset: 3px; }
+.participle-examples figcaption { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.participle-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.participle-exercise-progress { display: grid; gap: 6px; margin: 4px 0 18px; color: var(--green); font-size: 13px; font-weight: 750; }
+.participle-question { margin: 0 0 6px; font-size: 23px; line-height: 1.25; }
+.participle-instruction { margin-bottom: 14px; color: var(--muted); font-size: 14px; }
+.participle-page .choice-option { overflow-wrap: anywhere; }
+.participle-feedback { display: flex; align-items: start; gap: 10px; margin-top: 18px; padding: 12px; border-left: 3px solid var(--green); background: var(--green-soft); }
+.participle-feedback svg { flex-shrink: 0; }
+.participle-feedback.incorrect { border-color: #b65347; background: var(--coral-soft); }
+.participle-feedback p { margin: 5px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
+.participle-results { padding-top: 15px; border-top: 1px solid var(--line); }
+.participle-results > span { display: flex; align-items: center; gap: 7px; color: var(--green); font-weight: 750; }
+.participle-results h3 { margin: 8px 0 0; font-size: 27px; }
+
+@media (max-width: 820px) {
+  .participle-header { padding-bottom: 16px; }
+  .participle-title h1 { font-size: 32px; }
+  .participle-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 15px; }
+  .participle-contents { display: none; }
+  .participle-picker { display: grid; gap: 5px; color: var(--muted); font-size: 13px; font-weight: 700; }
+  .participle-picker select { width: 100%; min-width: 0; min-height: 44px; padding: 4px 8px; border: 1px solid #8ca69a; border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; }
+  .participle-lesson { padding-left: 0; border-left: 0; }
+}
+
+@media (max-width: 560px) {
+  .participle-lesson-header h2 { font-size: 23px; }
+  .participle-rules > div, .participle-examples { grid-template-columns: minmax(0, 1fr); }
+  .participle-actions > button { width: 100%; }
+  .participle-page .gap-input { max-width: 100%; }
+}

@@ -4,7 +4,9 @@ import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
+  BookOpen,
   BookOpenCheck,
+  LibraryBig,
   Check,
   ChevronRight,
   CircleHelp,
@@ -30,11 +32,21 @@ import {
 import gameDataJson from './data/gameData.json';
 import questMap from './assets/quest-map.svg';
 import TaskRenderer from './components/TaskRenderer';
+import VocabularyScreen from './components/VocabularyScreen';
+import GrammarLessonScreen from './components/GrammarLessonScreen';
+import { gerundLessons, participleLessons } from './data/grammarLessons';
 import { applyAnswer, checkTaskAnswer, completeLevel, getTopicAccuracy, getXpBand, type TaskAnswer } from './lib/game';
 import { clearProgress, createInitialProgress, loadProgress, saveProgress } from './lib/storage';
 import type { AnswerResult, GameData, Level, PlayerProgress, Screen, Task } from './types/game';
 
 const data = gameDataJson as GameData;
+const sectionRoutes = { vocabulary: '#vocabulary', participle: '#participle', gerund: '#gerund' } as const;
+const grammarTopics = {
+  participle: { title: 'Причастие', lessons: participleLessons, bestKey: 'participleBest' },
+  gerund: { title: 'Деепричастие', lessons: gerundLessons, bestKey: 'gerundBest' },
+} as const;
+const sectionScreens = Object.keys(sectionRoutes) as Array<keyof typeof sectionRoutes>;
+const screenFromHash = (hash: string) => sectionScreens.find((screen) => sectionRoutes[screen] === hash);
 
 type SessionMode = 'level' | 'mistakes' | 'daily';
 
@@ -101,7 +113,7 @@ function ProgressBar({ value, max = 100, label }: { value: number; max?: number;
 
 function App() {
   const [progress, setProgress] = useState<PlayerProgress>(() => loadProgress(data));
-  const [screen, setScreen] = useState<Screen>('home');
+  const [screen, setScreen] = useState<Screen>(() => screenFromHash(location.hash) ?? 'home');
   const [session, setSession] = useState<Session | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [hintUsed, setHintUsed] = useState(false);
@@ -110,11 +122,27 @@ function App() {
 
   useEffect(() => saveProgress(progress), [progress]);
 
+  useEffect(() => {
+    const syncSectionRoute = () => {
+      const next = screenFromHash(location.hash);
+      setScreen((current) => next ?? (current in sectionRoutes ? 'home' : current));
+    };
+    window.addEventListener('hashchange', syncSectionRoute);
+    return () => window.removeEventListener('hashchange', syncSectionRoute);
+  }, []);
+
   const currentLevel = data.levels[Math.min(progress.unlockedLevel, data.levels.length) - 1];
   const currentTask = session ? data.tasks.find((task) => task.id === session.taskIds[session.current]) ?? null : null;
   const xpBand = getXpBand(progress.xp);
+  const grammarTopic = screen === 'participle' || screen === 'gerund' ? grammarTopics[screen] : null;
 
   const navigate = (next: Screen) => {
+    const hash = sectionRoutes[next as keyof typeof sectionRoutes];
+    if (hash && location.hash !== hash) {
+      history.pushState(null, '', hash);
+    } else if (!hash && screenFromHash(location.hash)) {
+      history.pushState(null, '', `${location.pathname}${location.search}`);
+    }
     setScreen(next);
     if (next !== 'task') {
       setFeedback(null);
@@ -211,6 +239,25 @@ function App() {
             />
           )}
           {screen === 'map' && <MapScreen progress={progress} onStart={startSession} />}
+          {screen === 'vocabulary' && (
+            <VocabularyScreen progress={progress.vocabulary} onAnswer={(id, correct) => {
+              setProgress((current) => ({
+                ...current,
+                vocabulary: { ...current.vocabulary, [id]: correct ? 'learned' : 'review' },
+              }));
+            }} />
+          )}
+          {grammarTopic && (
+            <GrammarLessonScreen key={screen} title={grammarTopic.title} lessons={grammarTopic.lessons} best={progress[grammarTopic.bestKey]} onFinish={(lesson, score) => {
+              setProgress((current) => ({
+                ...current,
+                [grammarTopic.bestKey]: {
+                  ...current[grammarTopic.bestKey],
+                  [lesson]: Math.max(current[grammarTopic.bestKey][lesson] ?? 0, score),
+                },
+              }));
+            }} />
+          )}
           {screen === 'task' && session && currentTask && (
             <TaskScreen
               task={currentTask}
@@ -245,14 +292,17 @@ function App() {
 }
 
 function Sidebar({ screen, progress, onNavigate }: { screen: Screen; progress: PlayerProgress; onNavigate: (screen: Screen) => void }) {
-  const links: Array<{ id: Screen; label: string; icon: typeof Home }> = [
-    { id: 'home', label: 'Главная', icon: Home },
-    { id: 'map', label: 'Карта уровней', icon: Map },
-    { id: 'profile', label: 'Мой прогресс', icon: BarChart3 },
-    { id: 'mistakes', label: 'Мои ошибки', icon: BookOpenCheck },
-    { id: 'settings', label: 'Настройки', icon: SettingsIcon },
+  const links: Array<{ id: Screen; label: string; compact: string; icon: typeof Home }> = [
+    { id: 'home', label: 'Главная', compact: 'Домой', icon: Home },
+    { id: 'map', label: 'Карта уровней', compact: 'Карта', icon: Map },
+    { id: 'participle', label: 'Причастие', compact: 'Прич.', icon: BookOpen },
+    { id: 'gerund', label: 'Деепричастие', compact: 'Деепр.', icon: BookOpenCheck },
+    { id: 'vocabulary', label: 'Словарные слова', compact: 'Слова', icon: LibraryBig },
+    { id: 'profile', label: 'Мой прогресс', compact: 'Успехи', icon: BarChart3 },
+    { id: 'mistakes', label: 'Мои ошибки', compact: 'Ошибки', icon: BookOpenCheck },
+    { id: 'settings', label: 'Настройки', compact: 'Опции', icon: SettingsIcon },
   ];
-  if (progress.settings.teacherMode) links.splice(4, 0, { id: 'teacher', label: 'Для взрослых', icon: GraduationCap });
+  if (progress.settings.teacherMode) links.splice(-1, 0, { id: 'teacher', label: 'Для взрослых', compact: 'Отчёт', icon: GraduationCap });
 
   return (
     <aside className="sidebar">
@@ -265,8 +315,10 @@ function Sidebar({ screen, progress, onNavigate }: { screen: Screen; progress: P
           const Icon = link.icon;
           const active = screen === link.id || (screen === 'task' && link.id === 'map');
           return (
-            <button type="button" className={active ? 'active' : ''} key={link.id} onClick={() => onNavigate(link.id)} title={link.label}>
-              <Icon size={21} /> <span>{link.label}</span>
+            <button type="button" className={active ? 'active' : ''} key={link.id} onClick={() => onNavigate(link.id)}
+              title={link.label} aria-label={link.label} aria-current={active ? 'page' : undefined}>
+              <Icon size={21} aria-hidden /> <span className="nav-label" aria-hidden>{link.label}</span>
+              <span className="nav-compact" aria-hidden>{link.compact}</span>
               {link.id === 'mistakes' && progress.mistakes.length > 0 && <b>{progress.mistakes.length}</b>}
             </button>
           );
@@ -561,7 +613,7 @@ function SettingsScreen({ progress, setProgress, onReset }: { progress: PlayerPr
         <SettingRow icon={ShieldCheck} title="Высокий контраст" description="Более тёмные границы и текст" checked={progress.settings.highContrast} onChange={(value) => updateSetting('highContrast', value)} />
         <h2>Для взрослых</h2>
         <SettingRow icon={GraduationCap} title="Режим учителя" description="Сводная статистика ученика" checked={progress.settings.teacherMode} onChange={(value) => updateSetting('teacherMode', value)} />
-        <div className="danger-zone"><div><strong>Начать сначала</strong><p>Удалит результаты, XP, ошибки и достижения.</p></div><button type="button" onClick={onReset}><RotateCcw size={17} /> Сбросить прогресс</button></div>
+        <div className="danger-zone"><div><strong>Начать сначала</strong><p>Удалит результаты квеста, уроков и словарных тренировок.</p></div><button type="button" onClick={onReset}><RotateCcw size={17} /> Сбросить прогресс</button></div>
       </section>
     </div>
   );
@@ -595,7 +647,7 @@ function TeacherScreen({ progress }: { progress: PlayerProgress }) {
 }
 
 function ResetDialog({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
-  return <div className="modal-backdrop" role="presentation"><div className="modal" role="dialog" aria-modal="true" aria-labelledby="reset-title"><div className="modal-icon"><CircleHelp size={27} /></div><h2 id="reset-title">Сбросить весь прогресс?</h2><p>XP, уровни, ошибки и достижения будут удалены с этого устройства.</p><div><button className="secondary-button" type="button" onClick={onCancel}>Отмена</button><button className="danger-button" type="button" onClick={onConfirm}>Да, сбросить</button></div></div></div>;
+  return <div className="modal-backdrop" role="presentation"><div className="modal" role="dialog" aria-modal="true" aria-labelledby="reset-title"><div className="modal-icon"><CircleHelp size={27} /></div><h2 id="reset-title">Сбросить весь прогресс?</h2><p>Результаты квеста, уроков и словарных тренировок будут удалены с этого устройства.</p><div><button className="secondary-button" type="button" onClick={onCancel}>Отмена</button><button className="danger-button" type="button" onClick={onConfirm}>Да, сбросить</button></div></div></div>;
 }
 
 export default App;
