@@ -44,6 +44,7 @@ h1, h2, h3, p { margin-top: 0; }
 .side-nav button:hover { color: white; background: rgba(255,255,255,.07); }
 .side-nav button.active { color: var(--ink); background: var(--yellow); }
 .side-nav .nav-compact { display: none; }
+.mobile-lessons { display: none; }
 .side-nav button b { margin-left: auto; min-width: 22px; padding: 3px 6px; border-radius: 12px; color: white; background: var(--coral); text-align: center; font-size: 11px; }
 .side-nav button.active b { color: white; }
 .sidebar-profile { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 15px 9px 3px; border-top: 1px solid rgba(255,255,255,.12); }
@@ -354,6 +355,11 @@ h1, h2, h3, p { margin-top: 0; }
   .side-nav button { width: auto; min-width: 48px; height: 52px; flex-direction: column; gap: 2px; padding: 4px 8px; font-size: 9px; }
   .side-nav .nav-label { display: block; }
   .side-nav button b { right: 1px; top: 1px; }
+  .side-nav .desktop-lesson-link { display: none; }
+  .mobile-lessons { display: flex; }
+  .side-nav .mobile-lessons button span { display: inline; }
+  .mobile-lesson-links { position: absolute; z-index: 1; right: 10px; bottom: calc(100% + 8px); left: 10px; max-width: 360px; margin-inline: auto; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--ink); box-shadow: var(--shadow); }
+  .side-nav .mobile-lesson-links button { width: 100%; height: auto; min-height: 46px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 0 12px; font-size: 14px; }
   .main-shell { height: auto; min-height: calc(100vh - 68px); overflow: visible; }
   .topbar { padding: 0 18px; }
   .topbar-xp > span { display: none; }
@@ -419,7 +425,9 @@ h1, h2, h3, p { margin-top: 0; }
 @media (max-width: 640px) {
   .sidebar { padding-inline: 5px; }
   .side-nav { gap: 0; }
-  .side-nav button { flex: 1 1 0; min-width: 0; padding-inline: 2px; }
+  .side-nav > button, .mobile-lessons { flex: 1 1 0; min-width: 0; }
+  .side-nav > button, .side-nav .lessons-toggle { padding-inline: 2px; }
+  .side-nav .lessons-toggle { width: 100%; min-width: 0; }
   .side-nav .nav-label { display: none; }
   .side-nav .nav-compact { display: block; }
 }

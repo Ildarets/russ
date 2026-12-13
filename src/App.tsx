@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   ArrowLeft,
@@ -7,6 +7,7 @@ import {
   BookOpen,
   BookOpenCheck,
   LibraryBig,
+  BookText,
   Check,
   ChevronRight,
   CircleHelp,
@@ -34,17 +35,20 @@ import questMap from './assets/quest-map.svg';
 import TaskRenderer from './components/TaskRenderer';
 import VocabularyScreen from './components/VocabularyScreen';
 import GrammarLessonScreen from './components/GrammarLessonScreen';
-import { gerundLessons, participleLessons } from './data/grammarLessons';
+import { adverbLessons, gerundLessons, participleLessons } from './data/grammarLessons';
 import { applyAnswer, checkTaskAnswer, completeLevel, getTopicAccuracy, getXpBand, type TaskAnswer } from './lib/game';
 import { clearProgress, createInitialProgress, loadProgress, saveProgress } from './lib/storage';
 import type { AnswerResult, GameData, Level, PlayerProgress, Screen, Task } from './types/game';
 
 const data = gameDataJson as GameData;
-const sectionRoutes = { vocabulary: '#vocabulary', participle: '#participle', gerund: '#gerund' } as const;
+const sectionRoutes = { vocabulary: '#vocabulary', participle: '#participle', gerund: '#gerund', adverb: '#adverb' } as const;
 const grammarTopics = {
-  participle: { title: 'Причастие', lessons: participleLessons, bestKey: 'participleBest' },
-  gerund: { title: 'Деепричастие', lessons: gerundLessons, bestKey: 'gerundBest' },
+  participle: { title: 'Причастие', lessons: participleLessons, bestKey: 'participleBest', icon: BookOpen },
+  gerund: { title: 'Деепричастие', lessons: gerundLessons, bestKey: 'gerundBest', icon: BookOpenCheck },
+  adverb: { title: 'Наречие', lessons: adverbLessons, bestKey: 'adverbBest', icon: BookText },
 } as const;
+const grammarScreens = Object.keys(grammarTopics) as Array<keyof typeof grammarTopics>;
+const isGrammarScreen = (screen: Screen): screen is keyof typeof grammarTopics => Object.hasOwn(grammarTopics, screen);
 const sectionScreens = Object.keys(sectionRoutes) as Array<keyof typeof sectionRoutes>;
 const screenFromHash = (hash: string) => sectionScreens.find((screen) => sectionRoutes[screen] === hash);
 
@@ -134,7 +138,7 @@ function App() {
   const currentLevel = data.levels[Math.min(progress.unlockedLevel, data.levels.length) - 1];
   const currentTask = session ? data.tasks.find((task) => task.id === session.taskIds[session.current]) ?? null : null;
   const xpBand = getXpBand(progress.xp);
-  const grammarTopic = screen === 'participle' || screen === 'gerund' ? grammarTopics[screen] : null;
+  const grammarTopic = isGrammarScreen(screen) ? grammarTopics[screen] : null;
 
   const navigate = (next: Screen) => {
     const hash = sectionRoutes[next as keyof typeof sectionRoutes];
@@ -292,11 +296,12 @@ function App() {
 }
 
 function Sidebar({ screen, progress, onNavigate }: { screen: Screen; progress: PlayerProgress; onNavigate: (screen: Screen) => void }) {
+  const [showLessons, setShowLessons] = useState(false);
+  const lessonsToggle = useRef<HTMLButtonElement>(null);
   const links: Array<{ id: Screen; label: string; compact: string; icon: typeof Home }> = [
     { id: 'home', label: 'Главная', compact: 'Домой', icon: Home },
     { id: 'map', label: 'Карта уровней', compact: 'Карта', icon: Map },
-    { id: 'participle', label: 'Причастие', compact: 'Прич.', icon: BookOpen },
-    { id: 'gerund', label: 'Деепричастие', compact: 'Деепр.', icon: BookOpenCheck },
+    ...grammarScreens.map((id) => ({ id, label: grammarTopics[id].title, compact: grammarTopics[id].title, icon: grammarTopics[id].icon })),
     { id: 'vocabulary', label: 'Словарные слова', compact: 'Слова', icon: LibraryBig },
     { id: 'profile', label: 'Мой прогресс', compact: 'Успехи', icon: BarChart3 },
     { id: 'mistakes', label: 'Мои ошибки', compact: 'Ошибки', icon: BookOpenCheck },
@@ -310,17 +315,48 @@ function Sidebar({ screen, progress, onNavigate }: { screen: Screen; progress: P
         <span className="brand-mark">Г</span>
         <span><strong>Грамматический</strong><small>квест</small></span>
       </button>
-      <nav className="side-nav">
+      <nav className="side-nav" aria-label="Основная навигация">
         {links.map((link) => {
           const Icon = link.icon;
           const active = screen === link.id || (screen === 'task' && link.id === 'map');
+          const desktopLesson = isGrammarScreen(link.id);
           return (
-            <button type="button" className={active ? 'active' : ''} key={link.id} onClick={() => onNavigate(link.id)}
-              title={link.label} aria-label={link.label} aria-current={active ? 'page' : undefined}>
-              <Icon size={21} aria-hidden /> <span className="nav-label" aria-hidden>{link.label}</span>
-              <span className="nav-compact" aria-hidden>{link.compact}</span>
-              {link.id === 'mistakes' && progress.mistakes.length > 0 && <b>{progress.mistakes.length}</b>}
-            </button>
+            <Fragment key={link.id}>
+              <button type="button" className={`${desktopLesson ? 'desktop-lesson-link ' : ''}${active ? 'active' : ''}`} onClick={() => {
+                setShowLessons(false);
+                onNavigate(link.id);
+              }} title={link.label} aria-label={link.label} aria-current={active ? 'page' : undefined}>
+                <Icon size={21} aria-hidden /> <span className="nav-label" aria-hidden>{link.label}</span>
+                <span className="nav-compact" aria-hidden>{link.compact}</span>
+                {link.id === 'mistakes' && progress.mistakes.length > 0 && <b>{progress.mistakes.length}</b>}
+              </button>
+              {link.id === 'map' && (
+                <div className="mobile-lessons" onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setShowLessons(false);
+                }} onKeyDown={(event) => {
+                  if (event.key === 'Escape' && showLessons) {
+                    setShowLessons(false);
+                    lessonsToggle.current?.focus();
+                  }
+                }}>
+                  <button type="button" className={`lessons-toggle ${isGrammarScreen(screen) ? 'active' : ''}`} ref={lessonsToggle}
+                    aria-expanded={showLessons} aria-controls="mobile-lesson-links" onClick={() => setShowLessons((open) => !open)}>
+                    <BookOpen size={21} aria-hidden /> <span>Уроки</span>
+                  </button>
+                  <div className="mobile-lesson-links" id="mobile-lesson-links" hidden={!showLessons}>
+                    {grammarScreens.map((id) => {
+                      const { title, icon: TopicIcon } = grammarTopics[id];
+                      return <button type="button" key={id} className={screen === id ? 'active' : ''}
+                        aria-current={screen === id ? 'page' : undefined} onClick={() => {
+                          onNavigate(id);
+                          setShowLessons(false);
+                          lessonsToggle.current?.focus();
+                        }}><TopicIcon size={19} aria-hidden /> <span>{title}</span></button>;
+                    })}
+                  </div>
+                </div>
+              )}
+            </Fragment>
           );
         })}
       </nav>

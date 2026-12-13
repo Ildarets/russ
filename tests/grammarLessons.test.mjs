@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { gerundLessons, participleLessons } from '../src/data/grammarLessons.ts';
+import { adverbLessons, gerundLessons, participleLessons } from '../src/data/grammarLessons.ts';
 import { checkTaskAnswer } from '../src/lib/game.ts';
 import { loadProgress, saveProgress } from '../src/lib/storage.ts';
 
@@ -38,19 +38,24 @@ test('gerund lessons have rules, annotated examples, and four exercises with fee
   assertLessons(gerundLessons, ['basics', 'formation', 'phrase', 'commas', 'ne', 'subject']);
 });
 
-test('gerund results do not replace participle scores, vocabulary or XP in an existing profile', () => {
-  let saved = JSON.stringify({ xp: 120, vocabulary: { akkuratno: 'learned' }, participleBest: { basics: 4, phrase: 2 } });
+test('adverb lessons have rules, annotated examples, and four exercises with feedback', () => {
+  assertLessons(adverbLessons, ['basics', 'meaning', 'comparison', 'spelling', 'ne-ni', 'endings']);
+});
+
+test('new lesson scores keep older scores, vocabulary and XP in an existing profile', () => {
+  let saved = JSON.stringify({ xp: 120, vocabulary: { akkuratno: 'learned' }, participleBest: { basics: 4, phrase: 2 }, gerundBest: { basics: 3 } });
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
     value: { getItem: () => saved, setItem: (_, value) => { saved = value; } },
   });
   try {
     const old = loadProgress(gameData);
-    assert.deepEqual(old.gerundBest, {});
-    saveProgress({ ...old, gerundBest: { basics: 3, phrase: 4 } });
+    assert.deepEqual(old.adverbBest, {});
+    saveProgress({ ...old, adverbBest: { basics: 2, comparison: 4 } });
     const restored = loadProgress(gameData);
     assert.deepEqual(restored.participleBest, { basics: 4, phrase: 2 });
-    assert.deepEqual(restored.gerundBest, { basics: 3, phrase: 4 });
+    assert.deepEqual(restored.gerundBest, { basics: 3 });
+    assert.deepEqual(restored.adverbBest, { basics: 2, comparison: 4 });
     assert.equal(restored.xp, 120);
     assert.equal(restored.vocabulary.akkuratno, 'learned');
   } finally {

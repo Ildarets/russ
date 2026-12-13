@@ -125,12 +125,13 @@ export interface PlayerProgress {
   vocabulary: VocabularyProgress;
   participleBest: Partial<Record<string, number>>;
   gerundBest: Partial<Record<string, number>>;
+  adverbBest: Partial<Record<string, number>>;
   daily: { date: string; completed: number; target: number; taskId: string };
   settings: Settings;
   lastPlayedAt: string;
 }
 
-export type Screen = 'home' | 'map' | 'vocabulary' | 'participle' | 'gerund' | 'task' | 'result' | 'profile' | 'mistakes' | 'settings' | 'teacher';
+export type Screen = 'home' | 'map' | 'vocabulary' | 'participle' | 'gerund' | 'adverb' | 'task' | 'result' | 'profile' | 'mistakes' | 'settings' | 'teacher';
 
 export interface AnswerResult {
   correct: boolean;
