@@ -15,6 +15,7 @@ import {
   Footprints,
   GraduationCap,
   Home,
+  Link2,
   Lightbulb,
   LockKeyhole,
   Map,
@@ -35,17 +36,18 @@ import questMap from './assets/quest-map.svg';
 import TaskRenderer from './components/TaskRenderer';
 import VocabularyScreen from './components/VocabularyScreen';
 import GrammarLessonScreen from './components/GrammarLessonScreen';
-import { adverbLessons, gerundLessons, participleLessons } from './data/grammarLessons';
+import { adverbLessons, gerundLessons, participleLessons, serviceWordGroups, serviceWordLessons } from './data/grammarLessons';
 import { applyAnswer, checkTaskAnswer, completeLevel, getTopicAccuracy, getXpBand, type TaskAnswer } from './lib/game';
 import { clearProgress, createInitialProgress, loadProgress, saveProgress } from './lib/storage';
 import type { AnswerResult, GameData, Level, PlayerProgress, Screen, Task } from './types/game';
 
 const data = gameDataJson as GameData;
-const sectionRoutes = { vocabulary: '#vocabulary', participle: '#participle', gerund: '#gerund', adverb: '#adverb' } as const;
+const sectionRoutes = { vocabulary: '#vocabulary', participle: '#participle', gerund: '#gerund', adverb: '#adverb', serviceWords: '#service-words' } as const;
 const grammarTopics = {
   participle: { title: 'Причастие', lessons: participleLessons, bestKey: 'participleBest', icon: BookOpen },
   gerund: { title: 'Деепричастие', lessons: gerundLessons, bestKey: 'gerundBest', icon: BookOpenCheck },
   adverb: { title: 'Наречие', lessons: adverbLessons, bestKey: 'adverbBest', icon: BookText },
+  serviceWords: { title: 'Служебные части речи', lessons: serviceWordLessons, bestKey: 'serviceWordsPracticeBest', groups: serviceWordGroups, icon: Link2 },
 } as const;
 const grammarScreens = Object.keys(grammarTopics) as Array<keyof typeof grammarTopics>;
 const isGrammarScreen = (screen: Screen): screen is keyof typeof grammarTopics => Object.hasOwn(grammarTopics, screen);
@@ -252,7 +254,9 @@ function App() {
             }} />
           )}
           {grammarTopic && (
-            <GrammarLessonScreen key={screen} title={grammarTopic.title} lessons={grammarTopic.lessons} best={progress[grammarTopic.bestKey]} onFinish={(lesson, score) => {
+            <GrammarLessonScreen key={screen} title={grammarTopic.title} lessons={grammarTopic.lessons} best={progress[grammarTopic.bestKey]}
+              groups={'groups' in grammarTopic ? grammarTopic.groups : undefined} previousBest={screen === 'serviceWords' ? progress.serviceWordsBest : undefined}
+              onFinish={(lesson, score) => {
               setProgress((current) => ({
                 ...current,
                 [grammarTopic.bestKey]: {

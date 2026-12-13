@@ -1,11 +1,16 @@
 .participle-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; padding-bottom: 23px; border-bottom: 1px solid var(--line); }
-.participle-title { display: flex; align-items: center; gap: 14px; }
+.participle-title { display: flex; align-items: center; gap: 14px; min-width: 0; max-width: 100%; }
+.participle-title > div:last-child { min-width: 0; }
 .participle-icon { display: grid; flex: 0 0 52px; height: 52px; place-items: center; border: 1px solid #8bb6c5; border-radius: 8px; background: var(--blue-soft); color: #275971; }
 .participle-title > div:last-child > span, .participle-lesson-header > span { color: var(--muted); font-size: 13px; font-weight: 650; }
-.participle-title h1 { margin: 4px 0 0; font-size: 38px; line-height: 1.05; }
+.participle-title h1 { margin: 4px 0 0; font-size: 38px; line-height: 1.1; overflow-wrap: anywhere; }
 .participle-progress { display: grid; gap: 5px; min-width: 220px; font-size: 14px; color: var(--muted); }
 .participle-progress strong { color: var(--green); }
 .participle-page progress { width: 100%; height: 10px; accent-color: var(--green); }
+.grammar-topic-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: min(100%, 580px); margin-top: 16px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.grammar-topic-switch button { min-width: 0; min-height: 44px; padding: 0 8px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 750; cursor: pointer; overflow-wrap: anywhere; }
+.grammar-topic-switch button:hover { background: var(--blue-soft); }
+.grammar-topic-switch button[aria-pressed="true"] { border-color: #8bb6c5; background: var(--blue-soft); }
 .participle-layout { display: grid; grid-template-columns: minmax(180px, 248px) minmax(0, 1fr); align-items: start; gap: 26px; padding-top: 23px; }
 .participle-contents { position: sticky; top: 16px; }
 .participle-contents h2 { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
@@ -58,6 +63,7 @@
 }
 
 @media (max-width: 560px) {
+  .grammar-topic-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .participle-lesson-header h2 { font-size: 23px; }
   .participle-rules > div, .participle-examples { grid-template-columns: minmax(0, 1fr); }
   .participle-actions > button { width: 100%; }

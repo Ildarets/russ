@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Check, ChevronRight, ListChecks, PencilLine, RotateCcw, X } from 'lucide-react';
-import type { Lesson, LessonExercise } from '../data/grammarLessons';
+import type { Lesson, LessonExercise, LessonGroup } from '../data/grammarLessons';
 import { checkTaskAnswer, type TaskAnswer } from '../lib/game';
 import type { ChoicePayload, EditPayload, GapPayload } from '../types/game';
 import TaskRenderer from './TaskRenderer';
@@ -9,7 +9,9 @@ import './ParticipleScreen.css';
 interface Props {
   title: string;
   lessons: readonly Lesson[];
+  groups?: readonly LessonGroup[];
   best: Partial<Record<string, number>>;
+  previousBest?: Partial<Record<string, number>>;
   onFinish: (lesson: string, score: number) => void;
 }
 
@@ -31,8 +33,8 @@ function correctAnswer(exercise: LessonExercise): string {
   return (exercise.payload as EditPayload).answers[0];
 }
 
-export default function GrammarLessonScreen({ title, lessons, best, onFinish }: Props) {
-  const [lessonIndex, setLessonIndex] = useState(0);
+export default function GrammarLessonScreen({ title, lessons, groups, best, previousBest, onFinish }: Props) {
+  const [lessonIndex, setLessonIndex] = useState(() => Math.max(0, lessons.findIndex(({ id }) => id === groups?.[0]?.lessonIds[0])));
   const [mode, setMode] = useState<'rules' | 'practice'>('rules');
   const [practiceOpened, setPracticeOpened] = useState(false);
   const [position, setPosition] = useState(0);
@@ -45,6 +47,12 @@ export default function GrammarLessonScreen({ title, lessons, best, onFinish }: 
   const exerciseHeadingRef = useRef<HTMLHeadingElement>(null);
 
   const lesson = lessons[lessonIndex];
+  const activeGroupIndex = groups?.findIndex(({ lessonIds }) => lessonIds.includes(lesson.id)) ?? -1;
+  const activeGroup = groups?.[activeGroupIndex];
+  const visibleLessons = activeGroup ? lessons.filter(({ id }) => activeGroup.lessonIds.includes(id)) : lessons;
+  const visibleIndex = visibleLessons.indexOf(lesson);
+  const nextWithinGroup = visibleLessons[visibleIndex + 1];
+  const nextGroup = groups?.[activeGroupIndex + 1];
   const total = lesson.exercises.length;
   const exercise = lesson.exercises[position];
   const result = results[position];
@@ -70,7 +78,7 @@ export default function GrammarLessonScreen({ title, lessons, best, onFinish }: 
   };
 
   const selectLesson = (index: number, focusHeading = false) => {
-    if (index === lessonIndex) return;
+    if (index === lessonIndex || !lessons[index]) return;
     setLessonIndex(index);
     setMode('rules');
     setPracticeOpened(false);
@@ -98,13 +106,26 @@ export default function GrammarLessonScreen({ title, lessons, best, onFinish }: 
         </div>
       </header>
 
+      {groups && (
+        <div className="grammar-topic-switch" role="group" aria-label="Темы раздела">
+          {groups.map((group) => (
+            <button key={group.id} type="button" aria-pressed={activeGroup === group}
+              onClick={() => {
+                if (activeGroup !== group) selectLesson(lessons.findIndex(({ id }) => id === group.lessonIds[0]));
+              }}>
+              {group.title}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="participle-layout">
-        <nav className="participle-contents" aria-label={`Подразделы темы «${title}»`}>
+        <nav className="participle-contents" aria-label={`Подразделы темы «${activeGroup?.title ?? title}»`}>
           <h2>Подразделы</h2>
           <ol>
-            {lessons.map((item, index) => (
+            {visibleLessons.map((item, index) => (
               <li key={item.id}>
-                <button type="button" aria-current={index === lessonIndex ? 'true' : undefined} onClick={() => selectLesson(index)}>
+                <button type="button" aria-current={item === lesson ? 'true' : undefined} onClick={() => selectLesson(lessons.indexOf(item))}>
                   <span className="participle-number" aria-hidden>{String(index + 1).padStart(2, '0')}</span>
                   <span>{item.title}</span>
                   {(best[item.id] ?? -1) >= item.exercises.length
@@ -118,16 +139,19 @@ export default function GrammarLessonScreen({ title, lessons, best, onFinish }: 
         <label className="participle-picker">
           Подраздел
           <select value={lessonIndex} onChange={(event) => selectLesson(Number(event.target.value))}>
-            {lessons.map((item, index) => (
-              <option value={index} key={item.id}>{index + 1}. {item.title}</option>
+            {visibleLessons.map((item, index) => (
+              <option value={lessons.indexOf(item)} key={item.id}>{index + 1}. {item.title}</option>
             ))}
           </select>
         </label>
 
         <article className="participle-lesson" aria-labelledby="participle-lesson-title">
           <header className="participle-lesson-header">
-            <span>Подраздел {lessonIndex + 1} из {lessons.length}</span>
+            <span>Подраздел {visibleIndex + 1} из {visibleLessons.length}</span>
             {best[lesson.id] !== undefined && <span>Лучший результат: <strong>{best[lesson.id]}/{total}</strong></span>}
+            {best[lesson.id] === undefined && previousBest?.[lesson.id] !== undefined && (
+              <span>До расширения: <strong>{previousBest[lesson.id]}/4</strong></span>
+            )}
             <h2 id="participle-lesson-title" ref={headingRef} tabIndex={-1}>{lesson.title}</h2>
           </header>
           <div className="participle-modes" role="group" aria-label="Режим подраздела">
@@ -168,9 +192,14 @@ export default function GrammarLessonScreen({ title, lessons, best, onFinish }: 
                 <h3 ref={exerciseHeadingRef} tabIndex={-1}>Верно: {results.filter(Boolean).length} из {total}</h3>
                 <div className="participle-actions">
                   <button className="secondary-button" type="button" onClick={resetAttempt}><RotateCcw size={16} aria-hidden /> Решить ещё раз</button>
-                  {lessonIndex < lessons.length - 1 && (
-                    <button className="primary-button" type="button" onClick={() => selectLesson(lessonIndex + 1, true)}>
+                  {nextWithinGroup && (
+                    <button className="primary-button" type="button" onClick={() => selectLesson(lessons.indexOf(nextWithinGroup), true)}>
                       Следующий подраздел <ArrowRight size={17} aria-hidden />
+                    </button>
+                  )}
+                  {!nextWithinGroup && nextGroup && (
+                    <button className="primary-button" type="button" onClick={() => selectLesson(lessons.findIndex(({ id }) => id === nextGroup.lessonIds[0]), true)}>
+                      Тема «{nextGroup.title}» <ArrowRight size={17} aria-hidden />
                     </button>
                   )}
                 </div>

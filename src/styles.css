@@ -385,6 +385,7 @@ h1, h2, h3, p { margin-top: 0; }
 }
 
 @media (max-width: 560px) {
+  html, body, #root { min-width: 0; }
   html, body { overflow-x: hidden; }
   .topbar { gap: 10px; }
   .level-badge span { display: none; }
