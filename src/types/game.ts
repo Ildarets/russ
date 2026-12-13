@@ -124,8 +124,11 @@ export interface PlayerProgress {
   achievements: string[];
   vocabulary: VocabularyProgress;
   participleBest: Partial<Record<string, number>>;
+  participlePracticeBest: Partial<Record<string, number>>;
   gerundBest: Partial<Record<string, number>>;
+  gerundPracticeBest: Partial<Record<string, number>>;
   adverbBest: Partial<Record<string, number>>;
+  adverbPracticeBest: Partial<Record<string, number>>;
   serviceWordsBest: Partial<Record<string, number>>;
   serviceWordsPracticeBest: Partial<Record<string, number>>;
   daily: { date: string; completed: number; target: number; taskId: string };

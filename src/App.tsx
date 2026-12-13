@@ -44,10 +44,10 @@ import type { AnswerResult, GameData, Level, PlayerProgress, Screen, Task } from
 const data = gameDataJson as GameData;
 const sectionRoutes = { vocabulary: '#vocabulary', participle: '#participle', gerund: '#gerund', adverb: '#adverb', serviceWords: '#service-words' } as const;
 const grammarTopics = {
-  participle: { title: 'Причастие', lessons: participleLessons, bestKey: 'participleBest', icon: BookOpen },
-  gerund: { title: 'Деепричастие', lessons: gerundLessons, bestKey: 'gerundBest', icon: BookOpenCheck },
-  adverb: { title: 'Наречие', lessons: adverbLessons, bestKey: 'adverbBest', icon: BookText },
-  serviceWords: { title: 'Служебные части речи', lessons: serviceWordLessons, bestKey: 'serviceWordsPracticeBest', groups: serviceWordGroups, icon: Link2 },
+  participle: { title: 'Причастие', lessons: participleLessons, bestKey: 'participlePracticeBest', previousBestKey: 'participleBest', icon: BookOpen },
+  gerund: { title: 'Деепричастие', lessons: gerundLessons, bestKey: 'gerundPracticeBest', previousBestKey: 'gerundBest', icon: BookOpenCheck },
+  adverb: { title: 'Наречие', lessons: adverbLessons, bestKey: 'adverbPracticeBest', previousBestKey: 'adverbBest', icon: BookText },
+  serviceWords: { title: 'Служебные части речи', lessons: serviceWordLessons, bestKey: 'serviceWordsPracticeBest', previousBestKey: 'serviceWordsBest', groups: serviceWordGroups, icon: Link2 },
 } as const;
 const grammarScreens = Object.keys(grammarTopics) as Array<keyof typeof grammarTopics>;
 const isGrammarScreen = (screen: Screen): screen is keyof typeof grammarTopics => Object.hasOwn(grammarTopics, screen);
@@ -255,7 +255,7 @@ function App() {
           )}
           {grammarTopic && (
             <GrammarLessonScreen key={screen} title={grammarTopic.title} lessons={grammarTopic.lessons} best={progress[grammarTopic.bestKey]}
-              groups={'groups' in grammarTopic ? grammarTopic.groups : undefined} previousBest={screen === 'serviceWords' ? progress.serviceWordsBest : undefined}
+              groups={'groups' in grammarTopic ? grammarTopic.groups : undefined} previousBest={progress[grammarTopic.previousBestKey]}
               onFinish={(lesson, score) => {
               setProgress((current) => ({
                 ...current,

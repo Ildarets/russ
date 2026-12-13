@@ -43,6 +43,14 @@
 .participle-exercise-progress { display: grid; gap: 6px; margin: 4px 0 18px; color: var(--green); font-size: 13px; font-weight: 750; }
 .participle-question { margin: 0 0 6px; font-size: 23px; line-height: 1.25; }
 .participle-instruction { margin-bottom: 14px; color: var(--muted); font-size: 14px; }
+.grammar-hint-button { margin-bottom: 14px; }
+.grammar-hint-button svg, .grammar-hint-heading > svg { flex-shrink: 0; color: #795118; }
+.grammar-hint-dialog { width: min(450px, calc(100% - 28px)); max-height: calc(100% - 28px); padding: 16px; border: 1px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+.grammar-hint-dialog::backdrop { background: rgb(32 55 46 / .48); }
+.grammar-hint-heading { display: flex; align-items: center; gap: 10px; }
+.grammar-hint-heading h3 { flex: 1; min-width: 0; margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.grammar-hint-heading .icon-button { flex-shrink: 0; width: 44px; height: 44px; }
+.grammar-hint-dialog p { margin: 10px 0 0; font-size: 16px; line-height: 1.5; }
 .participle-page .choice-option { overflow-wrap: anywhere; }
 .participle-feedback { display: flex; align-items: start; gap: 10px; margin-top: 18px; padding: 12px; border-left: 3px solid var(--green); background: var(--green-soft); }
 .participle-feedback svg { flex-shrink: 0; }

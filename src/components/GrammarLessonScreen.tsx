@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronRight, ListChecks, PencilLine, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronRight, Lightbulb, ListChecks, PencilLine, RotateCcw, X } from 'lucide-react';
 import type { Lesson, LessonExercise, LessonGroup } from '../data/grammarLessons';
 import { checkTaskAnswer, type TaskAnswer } from '../lib/game';
 import type { ChoicePayload, EditPayload, GapPayload } from '../types/game';
@@ -45,6 +45,7 @@ export default function GrammarLessonScreen({ title, lessons, groups, best, prev
   const practiceTabRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const exerciseHeadingRef = useRef<HTMLHeadingElement>(null);
+  const hintDialogRef = useRef<HTMLDialogElement>(null);
 
   const lesson = lessons[lessonIndex];
   const activeGroupIndex = groups?.findIndex(({ lessonIds }) => lessonIds.includes(lesson.id)) ?? -1;
@@ -55,6 +56,8 @@ export default function GrammarLessonScreen({ title, lessons, groups, best, prev
   const nextGroup = groups?.[activeGroupIndex + 1];
   const total = lesson.exercises.length;
   const exercise = lesson.exercises[position];
+  const hintRuleIndex = lesson.hintOrder?.[position];
+  const hintRule = hintRuleIndex === undefined ? undefined : lesson.rules[hintRuleIndex];
   const result = results[position];
   const completed = lessons.filter(({ id, exercises }) => (best[id] ?? -1) >= exercises.length).length;
 
@@ -212,6 +215,23 @@ export default function GrammarLessonScreen({ title, lessons, groups, best, prev
                 </div>
                 <h3 className="participle-question" ref={exerciseHeadingRef} tabIndex={-1}>{exercise.prompt}</h3>
                 <p className="participle-instruction">{exercise.instruction}</p>
+                {hintRule?.hint && result === undefined && (
+                  <>
+                    <button className="secondary-button grammar-hint-button" type="button" aria-haspopup="dialog"
+                      onClick={() => hintDialogRef.current?.showModal()}>
+                      <Lightbulb size={18} aria-hidden /> Подсказка
+                    </button>
+                    <dialog className="grammar-hint-dialog" ref={hintDialogRef} aria-labelledby="grammar-hint-title" aria-describedby="grammar-hint-text">
+                      <div className="grammar-hint-heading">
+                        <Lightbulb size={21} aria-hidden />
+                        <h3 id="grammar-hint-title">{hintRule.label}</h3>
+                        <button className="icon-button" type="button" title="Закрыть подсказку" aria-label="Закрыть подсказку"
+                          onClick={() => hintDialogRef.current?.close()}><X size={19} aria-hidden /></button>
+                      </div>
+                      <p id="grammar-hint-text">{hintRule.hint}</p>
+                    </dialog>
+                  </>
+                )}
                 {practiceOpened && (
                   <TaskRenderer key={`${lesson.id}-${attempt}-${position}`} task={exercise} locked={result !== undefined} onSubmit={submit} />
                 )}
