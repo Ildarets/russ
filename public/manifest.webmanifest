@@ -1,0 +1,20 @@
+{
+  "name": "Грамматический квест",
+  "short_name": "ГраммКвест",
+  "description": "Интерактивный квест по русскому языку для учеников 7 класса",
+  "lang": "ru-RU",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f3ec",
+  "theme_color": "#20372e",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<svg width="1200" height="500" viewBox="0 0 1200 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M70 385C250 490 300 234 466 300C600 353 622 109 790 196C916 261 974 126 1138 83" stroke="#20372E" stroke-width="18" stroke-linecap="round" stroke-dasharray="4 38"/>
+  <path d="M0 454C147 395 265 439 402 418C554 396 646 345 775 365C927 389 1018 326 1200 350V500H0V454Z" fill="#D7E8DB"/>
+  <path d="M0 474C164 427 278 481 448 447C622 412 716 404 891 430C1015 449 1086 420 1200 406V500H0V474Z" fill="#B8D4BE"/>
+  <circle cx="83" cy="390" r="50" fill="#FFCC5C" stroke="#20372E" stroke-width="8"/>
+  <circle cx="360" cy="326" r="48" fill="#FC7C72" stroke="#20372E" stroke-width="8"/>
+  <circle cx="602" cy="260" r="48" fill="#65B8D8" stroke="#20372E" stroke-width="8"/>
+  <circle cx="830" cy="175" r="48" fill="#8D77C8" stroke="#20372E" stroke-width="8"/>
+  <circle cx="1122" cy="85" r="59" fill="#F3A63B" stroke="#20372E" stroke-width="8"/>
+  <path d="M1091 90L1112 111L1153 61" stroke="white" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M1124 21L1138 0M1173 39L1192 25M1069 34L1053 18" stroke="#F3A63B" stroke-width="9" stroke-linecap="round"/>
+</svg>
